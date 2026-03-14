@@ -4,7 +4,7 @@
  * Automatically attaches the JWT token to requests if available.
  */
 
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = 'https://inventory-production-9e37.up.railway.app/api';
 
 /**
  * Helper to perform fetch requests with auth headers and error handling.
