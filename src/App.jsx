@@ -24,6 +24,7 @@ const DeliveryList = lazy(() => import('./pages/Operations/DeliveryList'));
 const DeliveryForm = lazy(() => import('./pages/Operations/DeliveryForm'));
 const TransferList = lazy(() => import('./pages/Operations/TransferList'));
 const TransferForm = lazy(() => import('./pages/Operations/TransferForm'));
+const AllOperations = lazy(() => import('./pages/Operations/AllOperations'));
 const AdjustmentList = lazy(() => import('./pages/Operations/AdjustmentList'));
 const AdjustmentForm = lazy(() => import('./pages/Operations/AdjustmentForm'));
 const MoveHistory = lazy(() => import('./pages/Operations/MoveHistory'));
@@ -77,7 +78,8 @@ export default function App() {
                 <Route path="/products/:id" element={<ProductForm />} />
                 <Route path="/products/:id/:action" element={<ProductForm />} />
 
-                {/* Receipts */}
+                {/* Receipts & Operations */}
+                <Route path="/operations" element={<AllOperations />} />
                 <Route path="/receipts" element={<ReceiptList />} />
                 <Route path="/receipts/new" element={<ReceiptForm />} />
                 <Route path="/receipts/:id" element={<ReceiptForm />} />

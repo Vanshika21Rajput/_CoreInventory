@@ -11,7 +11,7 @@ import { FiBox, FiArrowLeft } from 'react-icons/fi';
 import { useAuth, validatePassword } from '../context/AuthContext';
 
 export default function ForgotPassword() {
-  const { sendOtp, resetPassword } = useAuth();
+  const { requestPasswordReset, resetPassword } = useAuth();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1); // 1=email, 2=otp, 3=new password
@@ -24,12 +24,12 @@ export default function ForgotPassword() {
   const [success, setSuccess] = useState('');
 
   /** Step 1: Send OTP to email */
-  function handleSendOtp(e) {
+  async function handleSendOtp(e) {
     e.preventDefault();
     setError('');
     if (!email.trim()) { setError('Please enter your email.'); return; }
 
-    const result = sendOtp(email.trim());
+    const result = await requestPasswordReset(email.trim());
     if (result.success) {
       setSentOtp(result.otp); // Show the OTP in demo mode
       setStep(2);

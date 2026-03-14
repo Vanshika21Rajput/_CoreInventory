@@ -17,7 +17,7 @@ export default function TransferForm() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { addToast } = useToast();
-  const { transfers, products, locations, addTransfer, updateTransfer, validateTransfer, cancelTransfer } = useInventory();
+  const { transfers, products, locations, addTransfer, validateTransfer, cancelTransfer } = useInventory();
 
   const existing = !isNew ? transfers.find(t => t.id === Number(id)) : null;
 
@@ -68,12 +68,16 @@ export default function TransferForm() {
 
     try {
       if (isNew) {
-        const transferId = await addTransfer(form);
+        const transferId = await addTransfer({
+          ...form,
+          sourceLocationId: Number(form.sourceLocation),
+          destLocationId: Number(form.destLocation),
+          lines: form.lines.map(l => ({ ...l, productId: Number(l.productId), quantity: Number(l.quantity) })),
+        });
         addToast('Transfer created.', 'success');
         navigate(`/transfers/${transferId}`, { replace: true });
       } else {
-        await updateTransfer({ id: Number(id), ...form });
-        addToast('Transfer updated.', 'success');
+        addToast('Editing existing transfers is not supported. Create a new one.', 'info');
       }
     } catch (err) {
       addToast(err.message || 'Failed to save transfer.', 'error');

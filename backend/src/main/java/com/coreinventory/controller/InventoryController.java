@@ -100,8 +100,7 @@ public class InventoryController {
 
     @PostMapping("/deliveries/{id}/cancel")
     public ResponseEntity<Delivery> cancelDelivery(@PathVariable Long id) {
-        // operationService.cancelDelivery(id); // assuming it exists
-        return ResponseEntity.ok(operationService.getDelivery(id));
+        return ResponseEntity.ok(operationService.cancelDelivery(id));
     }
 
     // ========== TRANSFERS ==========
@@ -124,6 +123,11 @@ public class InventoryController {
     @PostMapping("/transfers/{id}/validate")
     public ResponseEntity<Transfer> validateTransfer(@PathVariable Long id) {
         return ResponseEntity.ok(operationService.validateTransfer(id));
+    }
+
+    @PostMapping("/transfers/{id}/cancel")
+    public ResponseEntity<Transfer> cancelTransfer(@PathVariable Long id) {
+        return ResponseEntity.ok(operationService.cancelTransfer(id));
     }
 
     // ========== ADJUSTMENTS ==========

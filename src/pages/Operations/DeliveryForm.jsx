@@ -61,7 +61,7 @@ export default function DeliveryForm() {
       const lines = [...prev.lines];
       lines[idx] = { ...lines[idx], [field]: value };
       if (field === 'productId') {
-        const p = productsWithStock.find(pr => pr.id === value);
+        const p = productsWithStock.find(pr => pr.id === Number(value));
         lines[idx].productName = p?.name || '';
       }
       return { ...prev, lines };
@@ -82,7 +82,7 @@ export default function DeliveryForm() {
   /** Check if a line's product is out of stock */
   function isOutOfStock(line) {
     if (!line.productId) return false;
-    const p = productsWithStock.find(pr => pr.id === line.productId);
+    const p = productsWithStock.find(pr => pr.id === Number(line.productId));
     return p && p.totalStock < line.quantity;
   }
 
@@ -93,11 +93,20 @@ export default function DeliveryForm() {
 
     try {
       if (isNew) {
-        const deliveryId = await addDelivery(form);
+        const deliveryId = await addDelivery({
+          ...form,
+          warehouseId: Number(form.warehouseId),
+          lines: form.lines.map(l => ({ ...l, productId: Number(l.productId), quantity: Number(l.quantity) })),
+        });
         addToast('Delivery created.', 'success');
         navigate(`/deliveries/${deliveryId}`, { replace: true });
       } else {
-        await updateDelivery({ id: Number(id), ...form });
+        await updateDelivery({
+          id: Number(id),
+          ...form,
+          warehouseId: Number(form.warehouseId),
+          lines: form.lines.map(l => ({ ...l, productId: Number(l.productId), quantity: Number(l.quantity) })),
+        });
         addToast('Delivery updated.', 'success');
       }
     } catch (err) {

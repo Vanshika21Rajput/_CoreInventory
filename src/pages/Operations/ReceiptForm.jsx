@@ -66,7 +66,7 @@ export default function ReceiptForm() {
       lines[idx] = { ...lines[idx], [field]: value };
       // Auto-fill product name when product selected
       if (field === 'productId') {
-        const p = products.find(pr => pr.id === value);
+        const p = products.find(pr => pr.id === Number(value));
         lines[idx].productName = p?.name || '';
       }
       return { ...prev, lines };
@@ -93,11 +93,20 @@ export default function ReceiptForm() {
 
     try {
       if (isNew) {
-        const receiptId = await addReceipt(form);
+        const receiptId = await addReceipt({
+          ...form,
+          warehouseId: Number(form.warehouseId),
+          lines: form.lines.map(l => ({ ...l, productId: Number(l.productId), locationId: l.location ? Number(l.location) : null, quantity: Number(l.quantity) })),
+        });
         addToast('Receipt created.', 'success');
         navigate(`/receipts/${receiptId}`, { replace: true });
       } else {
-        await updateReceipt({ id: Number(id), ...form });
+        await updateReceipt({
+          id: Number(id),
+          ...form,
+          warehouseId: Number(form.warehouseId),
+          lines: form.lines.map(l => ({ ...l, productId: Number(l.productId), locationId: l.location ? Number(l.location) : null, quantity: Number(l.quantity) })),
+        });
         addToast('Receipt updated.', 'success');
       }
     } catch (err) {
@@ -245,7 +254,7 @@ export default function ReceiptForm() {
                       onChange={e => updateLine(idx, 'location', e.target.value)}
                       aria-label={`Location for line ${idx + 1}`}>
                       <option value="">Default</option>
-                      {locations.filter(l => l.warehouseId === form.warehouseId).map(l => (
+                      {locations.filter(l => String(l.warehouse?.id) === String(form.warehouseId)).map(l => (
                         <option key={l.id} value={l.id}>{l.name}</option>
                       ))}
                     </select>

@@ -9,18 +9,20 @@ import { useInventory } from '../../context/InventoryContext';
 import { formatDate, getStatusClass } from '../../utils/helpers';
 
 export default function TransferList() {
-  const { transfers, getLocationName } = useInventory();
+  const { transfers, locations, getLocationName } = useInventory();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [locationFilter, setLocationFilter] = useState('All');
 
   const filtered = useMemo(() => {
     return transfers.filter(t => {
       const matchSearch = !search || t.reference?.toLowerCase().includes(search.toLowerCase());
       const matchStatus = statusFilter === 'All' || t.status === statusFilter;
-      return matchSearch && matchStatus;
+      const matchLoc = locationFilter === 'All' || String(t.sourceLocation?.id) === locationFilter || String(t.destLocation?.id) === locationFilter;
+      return matchSearch && matchStatus && matchLoc;
     });
-  }, [transfers, search, statusFilter]);
+  }, [transfers, search, statusFilter, locationFilter]);
 
   return (
     <div className="animate-in">
@@ -38,6 +40,10 @@ export default function TransferList() {
         <div className="search-box"><FiSearch className="search-icon" /><input type="text" placeholder="Search reference..." value={search} onChange={e => setSearch(e.target.value)} aria-label="Search transfers" /></div>
         <select className="form-select" style={{ width: 'auto', minWidth: 140 }} value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filter by status">
           <option value="All">All</option><option value="Draft">Draft</option><option value="Ready">Ready</option><option value="Done">Done</option><option value="Cancelled">Cancelled</option>
+        </select>
+        <select className="form-select" style={{ width: 'auto', minWidth: 140 }} value={locationFilter} onChange={e => setLocationFilter(e.target.value)} aria-label="Filter by location">
+          <option value="All">All Locations</option>
+          {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
         </select>
       </div>
 

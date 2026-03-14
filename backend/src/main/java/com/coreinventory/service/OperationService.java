@@ -154,6 +154,14 @@ public class OperationService {
         return deliveryRepo.save(delivery);
     }
 
+    @Transactional
+    public Delivery cancelDelivery(Long id) {
+        Delivery d = getDelivery(id);
+        if ("Done".equals(d.getStatus())) throw new IllegalStateException("Cannot cancel completed delivery.");
+        d.setStatus("Cancelled");
+        return deliveryRepo.save(d);
+    }
+
     // ========== TRANSFERS ==========
     public List<Transfer> getAllTransfers() { return transferRepo.findAll(); }
     public Transfer getTransfer(Long id) {
@@ -192,6 +200,14 @@ public class OperationService {
                         .date(LocalDateTime.now()).build());
             }
         }
+        return transferRepo.save(t);
+    }
+
+    @Transactional
+    public Transfer cancelTransfer(Long id) {
+        Transfer t = getTransfer(id);
+        if ("Done".equals(t.getStatus())) throw new IllegalStateException("Cannot cancel completed transfer.");
+        t.setStatus("Cancelled");
         return transferRepo.save(t);
     }
 

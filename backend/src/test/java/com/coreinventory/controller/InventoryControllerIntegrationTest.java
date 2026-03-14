@@ -157,6 +157,60 @@ public class InventoryControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("Done"));
     }
 
+    // ========== Cancel Operations Tests ==========
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin1")
+    void testCancelDelivery() throws Exception {
+        String deliveryJson = """
+            {
+                "contact": "Test Customer",
+                "deliveryAddress": "123 Main St",
+                "warehouseId": 1,
+                "operationType": "Delivery",
+                "lines": [{"productId": 1, "quantity": 1}]
+            }
+        """;
+
+        String response = mockMvc.perform(post("/api/deliveries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(deliveryJson))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        Long deliveryId = ((Number) com.jayway.jsonpath.JsonPath.read(response, "$.id")).longValue();
+
+        mockMvc.perform(post("/api/deliveries/" + deliveryId + "/cancel"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("Cancelled"));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin1")
+    void testCancelTransfer() throws Exception {
+        String transferJson = """
+            {
+                "sourceLocationId": 1,
+                "destLocationId": 2,
+                "lines": [{"productId": 1, "quantity": 1}]
+            }
+        """;
+
+        String response = mockMvc.perform(post("/api/transfers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(transferJson))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        Long transferId = ((Number) com.jayway.jsonpath.JsonPath.read(response, "$.id")).longValue();
+
+        mockMvc.perform(post("/api/transfers/" + transferId + "/cancel"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("Cancelled"));
+    }
+
     // ========== Category Tests ==========
 
     @Test

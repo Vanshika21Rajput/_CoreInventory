@@ -10,10 +10,11 @@ import { useInventory } from '../../context/InventoryContext';
 import { formatDate, getStatusClass } from '../../utils/helpers';
 
 export default function DeliveryList() {
-  const { deliveries } = useInventory();
+  const { deliveries, warehouses } = useInventory();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [warehouseFilter, setWarehouseFilter] = useState('All');
   const [view, setView] = useState('list');
 
   const filtered = useMemo(() => {
@@ -22,9 +23,10 @@ export default function DeliveryList() {
         d.reference?.toLowerCase().includes(search.toLowerCase()) ||
         d.contact?.toLowerCase().includes(search.toLowerCase());
       const matchStatus = statusFilter === 'All' || d.status === statusFilter;
-      return matchSearch && matchStatus;
+      const matchWarehouse = warehouseFilter === 'All' || String(d.warehouse?.id) === warehouseFilter || String(d.warehouseId) === warehouseFilter;
+      return matchSearch && matchStatus && matchWarehouse;
     });
-  }, [deliveries, search, statusFilter]);
+  }, [deliveries, search, statusFilter, warehouseFilter]);
 
   const kanbanGroups = useMemo(() => {
     const groups = { Draft: [], Waiting: [], Ready: [], Done: [], Cancelled: [] };
@@ -60,6 +62,10 @@ export default function DeliveryList() {
           <option value="Ready">Ready</option>
           <option value="Done">Done</option>
           <option value="Cancelled">Cancelled</option>
+        </select>
+        <select className="form-select" style={{ width: 'auto', minWidth: 140 }} value={warehouseFilter} onChange={e => setWarehouseFilter(e.target.value)} aria-label="Filter by warehouse">
+          <option value="All">All Warehouses</option>
+          {warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
         </select>
       </div>
 

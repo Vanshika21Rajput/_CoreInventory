@@ -8,7 +8,7 @@ import { useState } from 'react';
 import {
   FiGrid, FiPackage, FiArrowDownCircle, FiArrowUpCircle,
   FiRepeat, FiSliders, FiClock, FiSettings, FiChevronDown,
-  FiChevronRight, FiMenu, FiBox
+  FiChevronRight, FiMenu, FiBox, FiList
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 
@@ -69,6 +69,10 @@ export default function Sidebar({ collapsed, onToggle }) {
             </button>
             {opsOpen && !collapsed && (
               <div id="ops-submenu" style={{ paddingLeft: '1rem' }}>
+                <NavLink to="/operations" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                  <span className="nav-icon"><FiList /></span>
+                  <span>All Operations</span>
+                </NavLink>
                 <NavLink to="/receipts" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
                   <span className="nav-icon"><FiArrowDownCircle /></span>
                   <span>Receipts</span>

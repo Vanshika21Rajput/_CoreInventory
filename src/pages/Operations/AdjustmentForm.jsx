@@ -26,7 +26,7 @@ export default function AdjustmentForm() {
 
   /** Get the product's current recorded stock */
   const selectedProduct = useMemo(() =>
-    productsWithStock.find(p => p.id === productId), [productsWithStock, productId]);
+    productsWithStock.find(p => p.id === Number(productId)), [productsWithStock, productId]);
 
   const recordedQty = selectedProduct?.totalStock || 0;
   const delta = countedQty !== '' ? parseInt(countedQty) - recordedQty : 0;
@@ -38,7 +38,7 @@ export default function AdjustmentForm() {
     if (parseInt(countedQty) < 0) { addToast('Counted quantity cannot be negative.', 'error'); return; }
 
     addAdjustment({
-      productId,
+      productId: Number(productId),
       productName: selectedProduct?.name || '',
       location: location || 'default',
       recordedQty,
