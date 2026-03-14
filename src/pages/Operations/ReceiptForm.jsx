@@ -23,7 +23,7 @@ export default function ReceiptForm() {
     addReceipt, updateReceipt, validateReceipt, cancelReceipt
   } = useInventory();
 
-  const existing = !isNew ? receipts.find(r => r.id === id) : null;
+  const existing = !isNew ? receipts.find(r => r.id === Number(id)) : null;
 
   const [form, setForm] = useState({
     contact: '',
@@ -35,16 +35,24 @@ export default function ReceiptForm() {
   });
   const [status, setStatus] = useState('Draft');
 
-  // Load existing receipt data
+  // Load existing receipt data — map nested JPA objects to flat form fields
   useEffect(() => {
     if (existing) {
       setForm({
         contact: existing.contact || '',
         sourceLocation: existing.sourceLocation || 'vendor',
-        warehouseId: existing.warehouseId || '',
+        warehouseId: existing.warehouse?.id || '',
         scheduledDate: existing.scheduledDate || '',
         responsible: existing.responsible || '',
-        lines: existing.lines?.length > 0 ? existing.lines : [{ id: Date.now().toString(), productId: '', productName: '', quantity: 1, location: '' }],
+        lines: existing.lines?.length > 0
+          ? existing.lines.map(l => ({
+              id: l.id?.toString() || Date.now().toString(),
+              productId: l.product?.id || '',
+              productName: l.product?.name || '',
+              quantity: l.quantity || 1,
+              location: l.location?.id || '',
+            }))
+          : [{ id: Date.now().toString(), productId: '', productName: '', quantity: 1, location: '' }],
       });
       setStatus(existing.status);
     }
@@ -77,33 +85,45 @@ export default function ReceiptForm() {
     setForm(prev => ({ ...prev, lines: prev.lines.filter((_, i) => i !== idx) }));
   }
 
-  function handleSave() {
+  async function handleSave() {
     // Validate required fields
     if (!form.contact.trim()) { addToast('Contact/Supplier is required.', 'error'); return; }
     if (form.lines.some(l => !l.productId)) { addToast('All product lines must have a product selected.', 'error'); return; }
     if (form.lines.some(l => l.quantity <= 0)) { addToast('Quantity must be greater than 0.', 'error'); return; }
 
-    if (isNew) {
-      const receipt = addReceipt(form);
-      addToast(`Receipt ${receipt.reference} created.`, 'success');
-      navigate(`/receipts/${receipt.id}`, { replace: true });
-    } else {
-      updateReceipt({ id, ...form });
-      addToast('Receipt updated.', 'success');
+    try {
+      if (isNew) {
+        const receiptId = await addReceipt(form);
+        addToast('Receipt created.', 'success');
+        navigate(`/receipts/${receiptId}`, { replace: true });
+      } else {
+        await updateReceipt({ id: Number(id), ...form });
+        addToast('Receipt updated.', 'success');
+      }
+    } catch (err) {
+      addToast(err.message || 'Failed to save receipt.', 'error');
     }
   }
 
-  function handleValidate() {
-    validateReceipt(id);
-    const nextStatus = status === 'Draft' ? 'Ready' : 'Done';
-    setStatus(nextStatus);
-    addToast(`Receipt moved to ${nextStatus}.`, 'success');
+  async function handleValidate() {
+    try {
+      await validateReceipt(Number(id));
+      const nextStatus = status === 'Draft' ? 'Ready' : 'Done';
+      setStatus(nextStatus);
+      addToast(`Receipt moved to ${nextStatus}.`, 'success');
+    } catch (err) {
+      addToast(err.message || 'Validation failed.', 'error');
+    }
   }
 
-  function handleCancel() {
-    cancelReceipt(id);
-    setStatus('Cancelled');
-    addToast('Receipt cancelled.', 'warning');
+  async function handleCancel() {
+    try {
+      await cancelReceipt(Number(id));
+      setStatus('Cancelled');
+      addToast('Receipt cancelled.', 'warning');
+    } catch (err) {
+      addToast(err.message || 'Cancel failed.', 'error');
+    }
   }
 
   /** Print the receipt (opens browser print dialog) */

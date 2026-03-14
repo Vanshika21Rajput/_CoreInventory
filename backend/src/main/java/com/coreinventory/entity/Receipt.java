@@ -14,7 +14,11 @@ import java.util.List;
  * Reference format: WH/IN/xxxx.
  */
 @Entity
-@Table(name = "receipts")
+@Table(name = "receipts", indexes = {
+    @Index(name = "idx_receipt_status", columnList = "status"),
+    @Index(name = "idx_receipt_warehouse", columnList = "warehouse_id"),
+    @Index(name = "idx_receipt_created", columnList = "createdAt")
+})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Receipt {
 

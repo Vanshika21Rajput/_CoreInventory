@@ -3,17 +3,17 @@ package com.coreinventory.controller;
 import com.coreinventory.dto.OperationDto.*;
 import com.coreinventory.entity.*;
 import com.coreinventory.service.InventoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * REST controller for all inventory operations:
  * Receipts, Deliveries, Transfers, Adjustments, Move History, Dashboard stats.
+ * Error handling is delegated to {@link com.coreinventory.config.GlobalExceptionHandler}.
  */
 @RestController
 @RequestMapping("/api")
@@ -37,183 +37,187 @@ public class InventoryController {
     // ========== RECEIPTS ==========
 
     @GetMapping("/receipts")
-    public ResponseEntity<List<Receipt>> getReceipts() { return ResponseEntity.ok(service.getAllReceipts()); }
+    public ResponseEntity<List<Receipt>> getReceipts() {
+        return ResponseEntity.ok(service.getAllReceipts());
+    }
 
     @GetMapping("/receipts/{id}")
-    public ResponseEntity<?> getReceipt(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.getReceipt(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Receipt> getReceipt(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getReceipt(id));
     }
 
     @PostMapping("/receipts")
-    public ResponseEntity<?> createReceipt(@RequestBody ReceiptRequest req) {
-        try { return ResponseEntity.ok(service.createReceipt(req)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Receipt> createReceipt(@Valid @RequestBody ReceiptRequest req) {
+        return ResponseEntity.ok(service.createReceipt(req));
     }
 
     @PutMapping("/receipts/{id}")
-    public ResponseEntity<?> updateReceipt(@PathVariable Long id, @RequestBody ReceiptRequest req) {
-        try { return ResponseEntity.ok(service.updateReceipt(id, req)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Receipt> updateReceipt(@PathVariable Long id, @Valid @RequestBody ReceiptRequest req) {
+        return ResponseEntity.ok(service.updateReceipt(id, req));
     }
 
     @PostMapping("/receipts/{id}/validate")
-    public ResponseEntity<?> validateReceipt(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.validateReceipt(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Receipt> validateReceipt(@PathVariable Long id) {
+        return ResponseEntity.ok(service.validateReceipt(id));
     }
 
     @PostMapping("/receipts/{id}/cancel")
-    public ResponseEntity<?> cancelReceipt(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.cancelReceipt(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Receipt> cancelReceipt(@PathVariable Long id) {
+        return ResponseEntity.ok(service.cancelReceipt(id));
     }
 
     // ========== DELIVERIES ==========
 
     @GetMapping("/deliveries")
-    public ResponseEntity<List<Delivery>> getDeliveries() { return ResponseEntity.ok(service.getAllDeliveries()); }
+    public ResponseEntity<List<Delivery>> getDeliveries() {
+        return ResponseEntity.ok(service.getAllDeliveries());
+    }
 
     @GetMapping("/deliveries/{id}")
-    public ResponseEntity<?> getDelivery(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.getDelivery(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Delivery> getDelivery(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getDelivery(id));
     }
 
     @PostMapping("/deliveries")
-    public ResponseEntity<?> createDelivery(@RequestBody DeliveryRequest req) {
-        try { return ResponseEntity.ok(service.createDelivery(req)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Delivery> createDelivery(@Valid @RequestBody DeliveryRequest req) {
+        return ResponseEntity.ok(service.createDelivery(req));
     }
 
     @PutMapping("/deliveries/{id}")
-    public ResponseEntity<?> updateDelivery(@PathVariable Long id, @RequestBody DeliveryRequest req) {
-        try { return ResponseEntity.ok(service.updateDelivery(id, req)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Delivery> updateDelivery(@PathVariable Long id, @Valid @RequestBody DeliveryRequest req) {
+        return ResponseEntity.ok(service.updateDelivery(id, req));
     }
 
     @PostMapping("/deliveries/{id}/validate")
-    public ResponseEntity<?> validateDelivery(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.validateDelivery(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Delivery> validateDelivery(@PathVariable Long id) {
+        return ResponseEntity.ok(service.validateDelivery(id));
     }
 
     @PostMapping("/deliveries/{id}/cancel")
-    public ResponseEntity<?> cancelDelivery(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.cancelDelivery(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Delivery> cancelDelivery(@PathVariable Long id) {
+        return ResponseEntity.ok(service.cancelDelivery(id));
     }
 
     // ========== TRANSFERS ==========
 
     @GetMapping("/transfers")
-    public ResponseEntity<List<Transfer>> getTransfers() { return ResponseEntity.ok(service.getAllTransfers()); }
+    public ResponseEntity<List<Transfer>> getTransfers() {
+        return ResponseEntity.ok(service.getAllTransfers());
+    }
 
     @GetMapping("/transfers/{id}")
-    public ResponseEntity<?> getTransfer(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.getTransfer(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Transfer> getTransfer(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getTransfer(id));
     }
 
     @PostMapping("/transfers")
-    public ResponseEntity<?> createTransfer(@RequestBody TransferRequest req) {
-        try { return ResponseEntity.ok(service.createTransfer(req)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Transfer> createTransfer(@Valid @RequestBody TransferRequest req) {
+        return ResponseEntity.ok(service.createTransfer(req));
     }
 
     @PostMapping("/transfers/{id}/validate")
-    public ResponseEntity<?> validateTransfer(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.validateTransfer(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Transfer> validateTransfer(@PathVariable Long id) {
+        return ResponseEntity.ok(service.validateTransfer(id));
     }
 
     @PostMapping("/transfers/{id}/cancel")
-    public ResponseEntity<?> cancelTransfer(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.cancelTransfer(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Transfer> cancelTransfer(@PathVariable Long id) {
+        return ResponseEntity.ok(service.cancelTransfer(id));
     }
 
     // ========== ADJUSTMENTS ==========
 
     @GetMapping("/adjustments")
-    public ResponseEntity<List<Adjustment>> getAdjustments() { return ResponseEntity.ok(service.getAllAdjustments()); }
+    public ResponseEntity<List<Adjustment>> getAdjustments() {
+        return ResponseEntity.ok(service.getAllAdjustments());
+    }
 
     @PostMapping("/adjustments")
-    public ResponseEntity<?> createAdjustment(@RequestBody AdjustmentRequest req) {
-        try { return ResponseEntity.ok(service.createAdjustment(req)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Adjustment> createAdjustment(@Valid @RequestBody AdjustmentRequest req) {
+        return ResponseEntity.ok(service.createAdjustment(req));
     }
 
     // ========== MOVE HISTORY ==========
 
     @GetMapping("/move-history")
-    public ResponseEntity<List<MoveHistory>> getMoveHistory() { return ResponseEntity.ok(service.getAllMoveHistory()); }
+    public ResponseEntity<List<MoveHistory>> getMoveHistory() {
+        return ResponseEntity.ok(service.getAllMoveHistory());
+    }
 
     // ========== PRODUCTS ==========
 
     @GetMapping("/products")
-    public ResponseEntity<List<Product>> getProducts() { return ResponseEntity.ok(service.getAllProducts()); }
+    public ResponseEntity<List<Product>> getProducts() {
+        return ResponseEntity.ok(service.getAllProducts());
+    }
 
     @GetMapping("/products/{id}")
-    public ResponseEntity<?> getProduct(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.getProduct(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Product> getProduct(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getProduct(id));
     }
 
     @PostMapping("/products")
-    public ResponseEntity<?> createProduct(@RequestBody Product product) {
-        try { return ResponseEntity.ok(service.createProduct(product)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Product> createProduct(@Valid @RequestBody Product product) {
+        return ResponseEntity.ok(service.createProduct(product));
     }
 
     @PutMapping("/products/{id}")
-    public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody Product product) {
-        try { return ResponseEntity.ok(service.updateProduct(id, product)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @Valid @RequestBody Product product) {
+        return ResponseEntity.ok(service.updateProduct(id, product));
     }
 
     @DeleteMapping("/products/{id}")
-    public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
-        service.deleteProduct(id); return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        service.deleteProduct(id);
+        return ResponseEntity.noContent().build();
     }
 
     // ========== CATEGORIES ==========
 
     @GetMapping("/categories")
-    public ResponseEntity<List<Category>> getCategories() { return ResponseEntity.ok(service.getAllCategories()); }
+    public ResponseEntity<List<Category>> getCategories() {
+        return ResponseEntity.ok(service.getAllCategories());
+    }
 
     @PostMapping("/categories")
-    public ResponseEntity<Category> createCategory(@RequestBody Category cat) { return ResponseEntity.ok(service.createCategory(cat)); }
+    public ResponseEntity<Category> createCategory(@Valid @RequestBody Category cat) {
+        return ResponseEntity.ok(service.createCategory(cat));
+    }
 
     // ========== WAREHOUSES ==========
 
     @GetMapping("/warehouses")
-    public ResponseEntity<List<Warehouse>> getWarehouses() { return ResponseEntity.ok(service.getAllWarehouses()); }
+    public ResponseEntity<List<Warehouse>> getWarehouses() {
+        return ResponseEntity.ok(service.getAllWarehouses());
+    }
 
     @GetMapping("/warehouses/{id}")
-    public ResponseEntity<?> getWarehouse(@PathVariable Long id) {
-        try { return ResponseEntity.ok(service.getWarehouse(id)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Warehouse> getWarehouse(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getWarehouse(id));
     }
 
     @PostMapping("/warehouses")
-    public ResponseEntity<Warehouse> createWarehouse(@RequestBody Warehouse wh) { return ResponseEntity.ok(service.createWarehouse(wh)); }
+    public ResponseEntity<Warehouse> createWarehouse(@Valid @RequestBody Warehouse wh) {
+        return ResponseEntity.ok(service.createWarehouse(wh));
+    }
 
     @PutMapping("/warehouses/{id}")
-    public ResponseEntity<?> updateWarehouse(@PathVariable Long id, @RequestBody Warehouse wh) {
-        try { return ResponseEntity.ok(service.updateWarehouse(id, wh)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Warehouse> updateWarehouse(@PathVariable Long id, @Valid @RequestBody Warehouse wh) {
+        return ResponseEntity.ok(service.updateWarehouse(id, wh));
     }
 
     @DeleteMapping("/warehouses/{id}")
-    public ResponseEntity<?> deleteWarehouse(@PathVariable Long id) {
-        service.deleteWarehouse(id); return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> deleteWarehouse(@PathVariable Long id) {
+        service.deleteWarehouse(id);
+        return ResponseEntity.noContent().build();
     }
 
     // ========== LOCATIONS ==========
 
     @GetMapping("/locations")
-    public ResponseEntity<List<Location>> getLocations() { return ResponseEntity.ok(service.getAllLocations()); }
+    public ResponseEntity<List<Location>> getLocations() {
+        return ResponseEntity.ok(service.getAllLocations());
+    }
 
     @GetMapping("/locations/warehouse/{warehouseId}")
     public ResponseEntity<List<Location>> getLocationsByWarehouse(@PathVariable Long warehouseId) {
@@ -221,27 +225,18 @@ public class InventoryController {
     }
 
     @PostMapping("/locations/warehouse/{warehouseId}")
-    public ResponseEntity<?> createLocation(@PathVariable Long warehouseId, @RequestBody Location loc) {
-        try { return ResponseEntity.ok(service.createLocation(warehouseId, loc)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Location> createLocation(@PathVariable Long warehouseId, @Valid @RequestBody Location loc) {
+        return ResponseEntity.ok(service.createLocation(warehouseId, loc));
     }
 
     @PutMapping("/locations/{id}")
-    public ResponseEntity<?> updateLocation(@PathVariable Long id, @RequestBody Location loc) {
-        try { return ResponseEntity.ok(service.updateLocation(id, loc)); }
-        catch (Exception e) { return badReq(e); }
+    public ResponseEntity<Location> updateLocation(@PathVariable Long id, @Valid @RequestBody Location loc) {
+        return ResponseEntity.ok(service.updateLocation(id, loc));
     }
 
     @DeleteMapping("/locations/{id}")
-    public ResponseEntity<?> deleteLocation(@PathVariable Long id) {
-        service.deleteLocation(id); return ResponseEntity.noContent().build();
-    }
-
-    // ========== Helper ==========
-
-    private ResponseEntity<Map<String, String>> badReq(Exception e) {
-        Map<String, String> err = new HashMap<>();
-        err.put("error", e.getMessage());
-        return ResponseEntity.badRequest().body(err);
+    public ResponseEntity<Void> deleteLocation(@PathVariable Long id) {
+        service.deleteLocation(id);
+        return ResponseEntity.noContent().build();
     }
 }

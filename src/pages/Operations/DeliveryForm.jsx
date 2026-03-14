@@ -24,7 +24,7 @@ export default function DeliveryForm() {
     addDelivery, updateDelivery, validateDelivery, cancelDelivery
   } = useInventory();
 
-  const existing = !isNew ? deliveries.find(d => d.id === id) : null;
+  const existing = !isNew ? deliveries.find(d => d.id === Number(id)) : null;
 
   const [form, setForm] = useState({
     contact: '', deliveryAddress: '', warehouseId: warehouses[0]?.id || '',
@@ -38,9 +38,17 @@ export default function DeliveryForm() {
     if (existing) {
       setForm({
         contact: existing.contact || '', deliveryAddress: existing.deliveryAddress || '',
-        warehouseId: existing.warehouseId || '', scheduledDate: existing.scheduledDate || '',
+        warehouseId: existing.warehouse?.id || '', scheduledDate: existing.scheduledDate || '',
         responsible: existing.responsible || '', operationType: existing.operationType || 'Delivery',
-        lines: existing.lines?.length > 0 ? existing.lines : [{ id: Date.now().toString(), productId: '', productName: '', quantity: 1, location: '' }],
+        lines: existing.lines?.length > 0
+          ? existing.lines.map(l => ({
+              id: l.id?.toString() || Date.now().toString(),
+              productId: l.product?.id || '',
+              productName: l.product?.name || '',
+              quantity: l.quantity || 1,
+              location: '',
+            }))
+          : [{ id: Date.now().toString(), productId: '', productName: '', quantity: 1, location: '' }],
       });
       setStatus(existing.status);
     }
@@ -78,32 +86,44 @@ export default function DeliveryForm() {
     return p && p.totalStock < line.quantity;
   }
 
-  function handleSave() {
+  async function handleSave() {
     if (!form.contact.trim()) { addToast('Contact is required.', 'error'); return; }
     if (form.lines.some(l => !l.productId)) { addToast('All lines must have a product.', 'error'); return; }
     if (form.lines.some(l => l.quantity <= 0)) { addToast('Quantities must be > 0.', 'error'); return; }
 
-    if (isNew) {
-      const delivery = addDelivery(form);
-      addToast(`Delivery ${delivery.reference} created.`, 'success');
-      navigate(`/deliveries/${delivery.id}`, { replace: true });
-    } else {
-      updateDelivery({ id, ...form });
-      addToast('Delivery updated.', 'success');
+    try {
+      if (isNew) {
+        const deliveryId = await addDelivery(form);
+        addToast('Delivery created.', 'success');
+        navigate(`/deliveries/${deliveryId}`, { replace: true });
+      } else {
+        await updateDelivery({ id: Number(id), ...form });
+        addToast('Delivery updated.', 'success');
+      }
+    } catch (err) {
+      addToast(err.message || 'Failed to save delivery.', 'error');
     }
   }
 
-  function handleValidate() {
-    validateDelivery(id);
-    const flow = { Draft: 'Waiting', Waiting: 'Ready', Ready: 'Done' };
-    const next = flow[status];
-    if (next) { setStatus(next); addToast(`Delivery moved to ${next}.`, 'success'); }
+  async function handleValidate() {
+    try {
+      await validateDelivery(Number(id));
+      const flow = { Draft: 'Waiting', Waiting: 'Ready', Ready: 'Done' };
+      const next = flow[status];
+      if (next) { setStatus(next); addToast(`Delivery moved to ${next}.`, 'success'); }
+    } catch (err) {
+      addToast(err.message || 'Validation failed.', 'error');
+    }
   }
 
-  function handleCancel() {
-    cancelDelivery(id);
-    setStatus('Cancelled');
-    addToast('Delivery cancelled.', 'warning');
+  async function handleCancel() {
+    try {
+      await cancelDelivery(Number(id));
+      setStatus('Cancelled');
+      addToast('Delivery cancelled.', 'warning');
+    } catch (err) {
+      addToast(err.message || 'Cancel failed.', 'error');
+    }
   }
 
   /** Button label changes per status */

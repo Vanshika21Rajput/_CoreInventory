@@ -9,7 +9,11 @@ import java.time.LocalDateTime;
  * Types: IN (receipt), OUT (delivery), TRANSFER, ADJUST.
  */
 @Entity
-@Table(name = "move_history")
+@Table(name = "move_history", indexes = {
+    @Index(name = "idx_move_product", columnList = "productId"),
+    @Index(name = "idx_move_type", columnList = "type"),
+    @Index(name = "idx_move_date", columnList = "date")
+})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class MoveHistory {
 

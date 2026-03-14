@@ -13,7 +13,10 @@ import java.util.List;
  * Reference format: WH/OUT/xxxx.
  */
 @Entity
-@Table(name = "deliveries")
+@Table(name = "deliveries", indexes = {
+    @Index(name = "idx_delivery_status", columnList = "status"),
+    @Index(name = "idx_delivery_warehouse", columnList = "warehouse_id")
+})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Delivery {
 

@@ -2,6 +2,7 @@ com\coreinventory\repository\AdjustmentRepository.class
 com\coreinventory\dto\OperationDto$LineItem.class
 com\coreinventory\repository\ProductRepository.class
 com\coreinventory\entity\Product.class
+com\coreinventory\config\GlobalExceptionHandler.class
 com\coreinventory\config\JwtUtil.class
 com\coreinventory\dto\OperationDto$DeliveryRequest.class
 com\coreinventory\config\SecurityConfig.class

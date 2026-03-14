@@ -1061,6 +1061,51 @@ img { max-width: 100%; display: block; }
     flex-direction: column;
     align-items: flex-start;
   }
+  .kanban-board {
+    grid-template-columns: 1fr;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .data-table th,
+  .data-table td {
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--font-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .toast {
+    min-width: unset;
+    width: calc(100vw - 2rem);
+  }
+  .toast-container {
+    right: var(--space-md);
+    left: var(--space-md);
+  }
+  .notification-panel {
+    width: calc(100vw - 2rem);
+    right: -40px;
+  }
+  .page-title {
+    font-size: var(--font-xl);
+  }
+}
+
+/* ===== Keyboard Focus ===== */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 /* ===== Toast / Alerts ===== */

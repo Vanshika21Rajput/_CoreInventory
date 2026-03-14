@@ -1,0 +1,1 @@
+import{r as n}from"./index-DFKubnRa.js";function r(e){n.useEffect(()=>{const t=document.title;return document.title=e?`${e} | CoreInventory`:"CoreInventory | Inventory Management System",()=>{document.title=t}},[e])}export{r as u};

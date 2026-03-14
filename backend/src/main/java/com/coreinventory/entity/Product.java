@@ -9,7 +9,11 @@ import lombok.*;
  * Actual stock quantities are computed from move history / operations.
  */
 @Entity
-@Table(name = "products")
+@Table(name = "products", indexes = {
+    @Index(name = "idx_product_sku", columnList = "sku", unique = true),
+    @Index(name = "idx_product_category", columnList = "category_id"),
+    @Index(name = "idx_product_stock", columnList = "onHand, reorderPoint")
+})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Product {
 

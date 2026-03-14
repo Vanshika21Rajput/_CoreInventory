@@ -1,5 +1,7 @@
 package com.coreinventory.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -8,6 +10,7 @@ import java.time.LocalDateTime;
 /**
  * User entity for authentication and profile management.
  * Stores hashed passwords and role-based access info.
+ * Sensitive fields (password, OTP) are excluded from JSON serialization.
  */
 @Entity
 @Table(name = "users")
@@ -34,14 +37,17 @@ public class User {
 
     @NotBlank
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password; // BCrypt hashed
 
     @Column(nullable = false, length = 30)
     private String role; // "Inventory Manager" or "Warehouse Staff"
 
-    /** OTP for password reset — transient in DB, stored temporarily */
+    /** OTP for password reset — never exposed in API responses */
+    @JsonIgnore
     private String resetOtp;
 
+    @JsonIgnore
     private LocalDateTime resetOtpExpiry;
 
     private LocalDateTime createdAt;

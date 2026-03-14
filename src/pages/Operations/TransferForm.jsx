@@ -19,7 +19,7 @@ export default function TransferForm() {
   const { addToast } = useToast();
   const { transfers, products, locations, addTransfer, updateTransfer, validateTransfer, cancelTransfer } = useInventory();
 
-  const existing = !isNew ? transfers.find(t => t.id === id) : null;
+  const existing = !isNew ? transfers.find(t => t.id === Number(id)) : null;
 
   const [form, setForm] = useState({
     sourceLocation: locations[0]?.id || '', destLocation: locations[1]?.id || '',
@@ -31,9 +31,17 @@ export default function TransferForm() {
   useEffect(() => {
     if (existing) {
       setForm({
-        sourceLocation: existing.sourceLocation || '', destLocation: existing.destLocation || '',
+        sourceLocation: existing.sourceLocation?.id || existing.sourceLocation || '',
+        destLocation: existing.destLocation?.id || existing.destLocation || '',
         scheduledDate: existing.scheduledDate || '', responsible: existing.responsible || '',
-        lines: existing.lines?.length > 0 ? existing.lines : [{ id: Date.now().toString(), productId: '', productName: '', quantity: 1 }],
+        lines: existing.lines?.length > 0
+          ? existing.lines.map(l => ({
+              id: l.id?.toString() || Date.now().toString(),
+              productId: l.product?.id || '',
+              productName: l.product?.name || '',
+              quantity: l.quantity || 1,
+            }))
+          : [{ id: Date.now().toString(), productId: '', productName: '', quantity: 1 }],
       });
       setStatus(existing.status);
     }
@@ -53,26 +61,34 @@ export default function TransferForm() {
   function addLine() { setForm(prev => ({ ...prev, lines: [...prev.lines, { id: Date.now().toString(), productId: '', productName: '', quantity: 1 }] })); }
   function removeLine(idx) { if (form.lines.length <= 1) return; setForm(prev => ({ ...prev, lines: prev.lines.filter((_, i) => i !== idx) })); }
 
-  function handleSave() {
+  async function handleSave() {
     if (!form.sourceLocation || !form.destLocation) { addToast('Source and destination are required.', 'error'); return; }
     if (form.sourceLocation === form.destLocation) { addToast('Source and destination must differ.', 'error'); return; }
     if (form.lines.some(l => !l.productId || l.quantity <= 0)) { addToast('All lines must have a product and quantity > 0.', 'error'); return; }
 
-    if (isNew) {
-      const t = addTransfer(form);
-      addToast(`Transfer ${t.reference} created.`, 'success');
-      navigate(`/transfers/${t.id}`, { replace: true });
-    } else {
-      updateTransfer({ id, ...form });
-      addToast('Transfer updated.', 'success');
+    try {
+      if (isNew) {
+        const transferId = await addTransfer(form);
+        addToast('Transfer created.', 'success');
+        navigate(`/transfers/${transferId}`, { replace: true });
+      } else {
+        await updateTransfer({ id: Number(id), ...form });
+        addToast('Transfer updated.', 'success');
+      }
+    } catch (err) {
+      addToast(err.message || 'Failed to save transfer.', 'error');
     }
   }
 
-  function handleValidate() {
-    validateTransfer(id);
-    const next = status === 'Draft' ? 'Ready' : 'Done';
-    setStatus(next);
-    addToast(`Transfer moved to ${next}.`, 'success');
+  async function handleValidate() {
+    try {
+      await validateTransfer(Number(id));
+      const next = status === 'Draft' ? 'Ready' : 'Done';
+      setStatus(next);
+      addToast(`Transfer moved to ${next}.`, 'success');
+    } catch (err) {
+      addToast(err.message || 'Validation failed.', 'error');
+    }
   }
 
   return (

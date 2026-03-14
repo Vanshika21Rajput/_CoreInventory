@@ -13,10 +13,12 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearSca
 import { Doughnut, Bar } from 'react-chartjs-2';
 import { useInventory } from '../context/InventoryContext';
 import { formatDateTime } from '../utils/helpers';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement);
 
 export default function Dashboard() {
+  useDocumentTitle('Dashboard');
   const {
     productsWithStock, receipts, deliveries, transfers,
     moveHistory, categories, stockAlerts
@@ -58,7 +60,8 @@ export default function Dashboard() {
   const categoryChartData = useMemo(() => {
     const catCounts = {};
     productsWithStock.forEach(p => {
-      const cat = categories.find(c => c.id === p.categoryId);
+      const catId = p.category?.id;
+      const cat = catId ? categories.find(c => c.id === catId) : null;
       const name = cat?.name || 'Uncategorized';
       catCounts[name] = (catCounts[name] || 0) + (p.totalStock || 0);
     });

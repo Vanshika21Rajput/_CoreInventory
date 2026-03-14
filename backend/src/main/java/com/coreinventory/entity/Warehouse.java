@@ -1,5 +1,6 @@
 package com.coreinventory.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
@@ -8,6 +9,7 @@ import java.util.List;
 
 /**
  * Warehouse entity. Contains multiple {@link Location}s.
+ * The locations list is excluded from JSON to prevent infinite recursion.
  */
 @Entity
 @Table(name = "warehouses")
@@ -30,5 +32,6 @@ public class Warehouse {
 
     @OneToMany(mappedBy = "warehouse", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
+    @JsonIgnore
     private List<Location> locations = new ArrayList<>();
 }

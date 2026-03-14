@@ -9,8 +9,10 @@ import { useNavigate } from 'react-router-dom';
 import { FiPlus, FiSearch, FiEdit2, FiEye } from 'react-icons/fi';
 import { useInventory } from '../../context/InventoryContext';
 import { getStatusClass } from '../../utils/helpers';
+import useDocumentTitle from '../../hooks/useDocumentTitle';
 
 export default function ProductList() {
+  useDocumentTitle('Products');
   const { productsWithStock, categories } = useInventory();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');

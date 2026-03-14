@@ -96,9 +96,14 @@ export const InventoryProvider = ({ children }) => {
 
   // Receipts
   const addReceipt = async (data) => {
-    const res = await inventoryApi.createReceipt(data);
-    setReceipts(prev => [...prev, res]);
-    return res.id;
+    try {
+      const res = await inventoryApi.createReceipt(data);
+      setReceipts(prev => [...prev, res]);
+      return res.id;
+    } catch (err) {
+      addToast(err.message, 'error');
+      throw err;
+    }
   };
   const updateReceipt = async (data) => {
     const res = await inventoryApi.updateReceipt(data.id, data);
@@ -116,9 +121,14 @@ export const InventoryProvider = ({ children }) => {
 
   // Deliveries
   const addDelivery = async (data) => {
-    const res = await inventoryApi.createDelivery(data);
-    setDeliveries(prev => [...prev, res]);
-    return res.id;
+    try {
+      const res = await inventoryApi.createDelivery(data);
+      setDeliveries(prev => [...prev, res]);
+      return res.id;
+    } catch (err) {
+      addToast(err.message, 'error');
+      throw err;
+    }
   };
   const updateDelivery = async (data) => {
     const res = await inventoryApi.updateDelivery(data.id, data);
@@ -141,9 +151,14 @@ export const InventoryProvider = ({ children }) => {
 
   // Transfers
   const addTransfer = async (data) => {
-    const res = await inventoryApi.createTransfer(data);
-    setTransfers(prev => [...prev, res]);
-    return res.id;
+    try {
+      const res = await inventoryApi.createTransfer(data);
+      setTransfers(prev => [...prev, res]);
+      return res.id;
+    } catch (err) {
+      addToast(err.message, 'error');
+      throw err;
+    }
   };
   const validateTransfer = async (id) => {
     const res = await inventoryApi.validateTransfer(id);
@@ -157,10 +172,27 @@ export const InventoryProvider = ({ children }) => {
 
   // Adjustments
   const addAdjustment = async (data) => {
-    const res = await inventoryApi.createAdjustment(data);
-    setAdjustments(prev => [...prev, res]);
-    refreshProductsList();
-    return res.id;
+    try {
+      const res = await inventoryApi.createAdjustment(data);
+      setAdjustments(prev => [...prev, res]);
+      refreshProductsList();
+      return res.id;
+    } catch (err) {
+      addToast(err.message, 'error');
+      throw err;
+    }
+  };
+
+  // --- Categories ---
+  const addCategory = async (data) => {
+    try {
+      const res = await inventoryApi.createCategory(data);
+      setCategories(prev => [...prev, res]);
+      return res.id;
+    } catch (err) {
+      addToast(err.message, 'error');
+      throw err;
+    }
   };
 
   // --- Settings ---
@@ -204,6 +236,7 @@ export const InventoryProvider = ({ children }) => {
     addDelivery, updateDelivery, validateDelivery, cancelDelivery,
     addTransfer, validateTransfer, cancelTransfer,
     addAdjustment,
+    addCategory,
     addWarehouse, updateWarehouse, deleteWarehouse,
     addLocation, updateLocation, deleteLocation,
   };

@@ -9,7 +9,6 @@ import { FiArrowLeft, FiCheck } from 'react-icons/fi';
 import { useInventory } from '../../context/InventoryContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { getTotalStock } from '../../utils/helpers';
 
 export default function AdjustmentForm() {
   const navigate = useNavigate();

@@ -8,7 +8,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { FiArrowLeft, FiSave, FiTrash2 } from 'react-icons/fi';
 import { useInventory } from '../../context/InventoryContext';
 import { useToast } from '../../context/ToastContext';
-import { calculateStockByLocation } from '../../utils/helpers';
 
 export default function ProductForm() {
   const { id, action } = useParams();
@@ -22,11 +21,11 @@ export default function ProductForm() {
     addProduct, updateProduct, deleteProduct
   } = useInventory();
 
-  const existing = !isNew ? products.find(p => p.id === id) : null;
+  const existing = !isNew ? products.find(p => p.id === Number(id)) : null;
 
   const [form, setForm] = useState({
     name: '', sku: '', categoryId: categories[0]?.id || '', uom: 'Units',
-    unitCost: 0, initialStock: 0, initialLocation: locations[0]?.id || '',
+    unitCost: 0, onHand: 0,
     reorderPoint: 5, reorderQty: 10, description: '',
   });
 
@@ -34,20 +33,20 @@ export default function ProductForm() {
     if (existing) {
       setForm({
         name: existing.name || '', sku: existing.sku || '',
-        categoryId: existing.categoryId || '', uom: existing.uom || 'Units',
-        unitCost: existing.unitCost || 0, initialStock: existing.initialStock || 0,
-        initialLocation: existing.initialLocation || '',
+        categoryId: existing.category?.id || '', uom: existing.uom || 'Units',
+        unitCost: existing.unitCost || 0, onHand: existing.onHand || 0,
         reorderPoint: existing.reorderPoint || 5, reorderQty: existing.reorderQty || 10,
         description: existing.description || '',
       });
     }
   }, [existing]);
 
-  /** Stock by location for the detail view */
+  /** Stock by location — currently simplified; full location breakdown requires API enhancement */
   const stockByLocation = useMemo(() => {
     if (!existing) return {};
-    return calculateStockByLocation(existing, receipts, deliveries, transfers, adjustments);
-  }, [existing, receipts, deliveries, transfers, adjustments]);
+    // Show total onHand as a single entry; per-location breakdown requires a dedicated API
+    return existing.onHand > 0 ? { 'All Locations': existing.onHand } : {};
+  }, [existing]);
 
   /** Product-specific move history */
   const productMoves = useMemo(() => {
@@ -64,17 +63,26 @@ export default function ProductForm() {
     if (!form.sku.trim()) { addToast('SKU is required.', 'error'); return; }
 
     // Check SKU uniqueness
-    const skuDuplicate = products.find(p => p.sku === form.sku && p.id !== id);
+    const skuDuplicate = products.find(p => p.sku === form.sku && p.id !== Number(id));
     if (skuDuplicate) { addToast('SKU must be unique.', 'error'); return; }
 
+    // Build the payload with category as nested object for backend
+    const payload = {
+      ...form,
+      category: form.categoryId ? { id: Number(form.categoryId) } : null,
+    };
+    delete payload.categoryId;
+
     if (isNew) {
-      const newId = addProduct(form);
-      addToast(`Product "${form.name}" created.`, 'success');
-      navigate(`/products/${newId}`, { replace: true });
+      addProduct(payload).then(newId => {
+        addToast(`Product "${form.name}" created.`, 'success');
+        navigate(`/products/${newId}`, { replace: true });
+      }).catch(() => {});
     } else {
-      updateProduct({ id, ...form });
-      addToast('Product updated.', 'success');
-      navigate(`/products/${id}`, { replace: true });
+      updateProduct({ id: Number(id), ...payload }).then(() => {
+        addToast('Product updated.', 'success');
+        navigate(`/products/${id}`, { replace: true });
+      }).catch(() => {});
     }
   }
 
@@ -128,6 +136,7 @@ export default function ProductForm() {
                 <label htmlFor="pf-cat" className="form-label">Category</label>
                 <select id="pf-cat" className="form-select" value={form.categoryId}
                   onChange={e => updateField('categoryId', e.target.value)} disabled={!isEdit}>
+                  <option value="">Select category...</option>
                   {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
@@ -144,20 +153,11 @@ export default function ProductForm() {
                   onChange={e => updateField('unitCost', parseFloat(e.target.value) || 0)} disabled={!isEdit} min={0} />
               </div>
               {isNew && (
-                <>
-                  <div className="form-group">
-                    <label htmlFor="pf-init" className="form-label">Initial Stock</label>
-                    <input id="pf-init" type="number" className="form-input" value={form.initialStock}
-                      onChange={e => updateField('initialStock', parseInt(e.target.value) || 0)} min={0} />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="pf-initloc" className="form-label">Initial Location</label>
-                    <select id="pf-initloc" className="form-select" value={form.initialLocation}
-                      onChange={e => updateField('initialLocation', e.target.value)}>
-                      {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
-                    </select>
-                  </div>
-                </>
+                <div className="form-group">
+                  <label htmlFor="pf-init" className="form-label">Initial Stock (On Hand)</label>
+                  <input id="pf-init" type="number" className="form-input" value={form.onHand}
+                    onChange={e => updateField('onHand', parseInt(e.target.value) || 0)} min={0} />
+                </div>
               )}
               <div className="form-group">
                 <label htmlFor="pf-reorder" className="form-label">Reorder Point</label>
