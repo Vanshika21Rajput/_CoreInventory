@@ -1,2 +1,3 @@
 com\coreinventory\controller\AuthControllerIntegrationTest.class
+com\coreinventory\service\AuthServiceTest.class
 com\coreinventory\controller\InventoryControllerIntegrationTest.class

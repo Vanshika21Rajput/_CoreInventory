@@ -1,1 +1,27 @@
-node_modules
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Backend (Spring Boot)
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/apache-maven-3.9.9/
+backend/maven.zip
+backend/boot_output*.txt
+backend/maven_output.txt
+backend/test_output.txt
+
+# OS
+.DS_Store
+Thumbs.db
