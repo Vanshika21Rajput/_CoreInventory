@@ -21,6 +21,7 @@ backend/maven.zip
 backend/boot_output*.txt
 backend/maven_output.txt
 backend/test_output.txt
+backend/src/main/resources/application.properties
 
 # OS
 .DS_Store
