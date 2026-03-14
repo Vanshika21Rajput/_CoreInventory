@@ -33,3 +33,6 @@ C:\Users\12345\Downloads\inventory\backend\src\main\java\com\coreinventory\repos
 C:\Users\12345\Downloads\inventory\backend\src\main\java\com\coreinventory\repository\WarehouseRepository.java
 C:\Users\12345\Downloads\inventory\backend\src\main\java\com\coreinventory\service\AuthService.java
 C:\Users\12345\Downloads\inventory\backend\src\main\java\com\coreinventory\service\InventoryService.java
+C:\Users\12345\Downloads\inventory\backend\src\main\java\com\coreinventory\service\OperationService.java
+C:\Users\12345\Downloads\inventory\backend\src\main\java\com\coreinventory\service\ProductService.java
+C:\Users\12345\Downloads\inventory\backend\src\main\java\com\coreinventory\service\WarehouseService.java

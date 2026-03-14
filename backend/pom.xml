@@ -86,11 +86,11 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- H2 In-Memory Database for Tests -->
+        <!-- H2 In-Memory Database for Dev/Tests -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>test</scope>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 
