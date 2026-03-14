@@ -25,7 +25,7 @@ public class Location {
     @Column(nullable = false, length = 20)
     private String shortCode;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "warehouse_id", nullable = false)
     @JsonIgnore
     private Warehouse warehouse;

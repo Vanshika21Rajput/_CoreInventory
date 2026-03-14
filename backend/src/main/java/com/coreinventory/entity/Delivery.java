@@ -33,7 +33,7 @@ public class Delivery {
 
     private LocalDate scheduledDate;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
 

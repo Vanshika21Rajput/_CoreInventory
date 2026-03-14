@@ -25,7 +25,7 @@ public class Product {
     @Column(nullable = false, unique = true, length = 30)
     private String sku;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
 

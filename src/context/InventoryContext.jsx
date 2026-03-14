@@ -50,6 +50,10 @@ export const InventoryProvider = ({ children }) => {
     });
   }, [products]);
 
+  const stockAlerts = useMemo(() => {
+    return productsWithStock.filter(p => p.stockStatus !== 'in-stock');
+  }, [productsWithStock]);
+
   // Refresh lists after operations
   const refreshProductsList = useCallback(() => {
     inventoryApi.getProducts().then(setProducts).catch(console.error);
@@ -193,7 +197,7 @@ export const InventoryProvider = ({ children }) => {
 
   const value = {
     loading,
-    products, productsWithStock, categories, warehouses, locations,
+    products, productsWithStock, stockAlerts, categories, warehouses, locations,
     receipts, deliveries, transfers, adjustments, moveHistory,
     addProduct, updateProduct, deleteProduct,
     addReceipt, updateReceipt, validateReceipt, cancelReceipt,

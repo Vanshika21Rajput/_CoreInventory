@@ -35,7 +35,7 @@ public class Receipt {
 
     private String sourceLocation; // "vendor" by default
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
 

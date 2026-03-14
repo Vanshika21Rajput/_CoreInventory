@@ -28,11 +28,11 @@ public class Transfer {
     @Builder.Default
     private String status = "Draft";
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "source_location_id")
     private Location sourceLocation;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "dest_location_id")
     private Location destLocation;
 
