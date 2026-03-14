@@ -31,7 +31,7 @@ export default function Login() {
     setLoading(true);
     // Simulate slight async delay for UX
     await new Promise(r => setTimeout(r, 300));
-    const result = login(loginId.trim(), password);
+    const result = await login(loginId.trim(), password);
     setLoading(false);
 
     if (result.success) {

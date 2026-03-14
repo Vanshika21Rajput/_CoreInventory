@@ -10,6 +10,27 @@ export const useAuth = () => {
   return ctx;
 };
 
+export const validateLoginId = (id) => {
+  if (!id) return 'Login ID is required.';
+  if (id.length < 6 || id.length > 12) return 'Must be 6-12 characters.';
+  return null;
+};
+
+export const validateEmail = (email) => {
+  if (!email) return 'Email is required.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Invalid email address.';
+  return null;
+};
+
+export const validatePassword = (pwd) => {
+  if (!pwd) return 'Password is required.';
+  if (pwd.length < 8) return 'Must be at least 8 characters.';
+  if (!/[A-Z]/.test(pwd)) return 'Must contain an uppercase letter.';
+  if (!/[a-z]/.test(pwd)) return 'Must contain a lowercase letter.';
+  if (!/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) return 'Must contain a special character.';
+  return null;
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
